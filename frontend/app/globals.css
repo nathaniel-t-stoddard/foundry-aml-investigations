@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #eef1f5;
+  --color-sheet: #ffffff;
+  --color-ink: #141b2d;
+  --color-ink-2: #313b52;
+  --color-muted: #576075;
+  --color-rule: #d2d8e2;
+  --color-rule-soft: #e4e8ef;
+  --color-marker: #ffe36e;
+  --color-risk: #a8231b;
+  --color-risk-wash: #fbeae8;
+  --color-watch: #8a5300;
+  --color-watch-wash: #faf0dc;
+  --color-clear: #17675a;
+  --color-clear-wash: #e1f0eb;
+  --color-focus: #2457c5;
+
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: #cdd9f3;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override component transitions */
+      animation-duration: 0.01ms !important;
+      /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override component transitions */
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* A working surface. Hierarchy comes from borders and spacing, never shadows. */
+  .sheet {
+    background: var(--color-sheet);
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+  }
+  .doc-title {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+  .prose-doc {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .data-table th {
+    text-align: left;
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--color-muted);
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--color-rule);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--color-rule-soft);
+    vertical-align: top;
+  }
+  .data-table td.num,
+  .data-table th.num {
+    text-align: right;
+  }
+  .data-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  /* Rows in a list-and-detail queue. The selected row carries an ink bar on its left edge. */
+  .queue-row {
+    position: relative;
+    cursor: pointer;
+  }
+  .queue-row:hover {
+    background: #f6f8fb;
+  }
+  .queue-row[aria-selected="true"] {
+    background: #f1f4f9;
+  }
+  .queue-row[aria-selected="true"] > td:first-child {
+    box-shadow: inset 3px 0 0 var(--color-ink);
+  }
+  /* Highlighter: a citation and the exhibits it points at. */
+  .marked {
+    background: var(--color-marker);
+    transition: background-color 160ms ease-out;
+  }
+  .ungrounded {
+    text-decoration: underline wavy var(--color-risk);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+}
+
+input[type="range"],
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-ink-2);
+}

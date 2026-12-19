@@ -1,0 +1,40 @@
+[project]
+name = "aml-api"
+version = "0.1.0"
+description = "Local Ontology emulator (objects, links, Actions, Functions) and AIP-style SAR drafting for AML investigations"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "pydantic>=2.10",
+  "pydantic-settings>=2.6",
+  "sqlalchemy[asyncio]>=2.0.36",
+  "asyncpg>=0.30",
+  "alembic>=1.14",
+  "structlog>=24.4",
+  "pyyaml>=6.0",
+  "pyjwt>=2.10",
+  "anthropic>=0.75",
+  "numpy>=2.1",
+  "polars>=1.20",
+  "pyarrow>=18",
+  "prometheus-client>=0.21",
+  "opentelemetry-api>=1.29",
+  "opentelemetry-sdk>=1.29",
+  "opentelemetry-exporter-otlp-proto-http>=1.29",
+  "opentelemetry-instrumentation-fastapi>=0.50b0",
+  "aml-transforms",
+]
+
+[project.scripts]
+aml-seed = "app.seed:main"
+aml-pipeline = "app.pipeline_local:main"
+aml-eval = "app.evals.run:main"
+aml-bench = "app.bench:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]

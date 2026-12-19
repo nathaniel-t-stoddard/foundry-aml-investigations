@@ -1,0 +1,62 @@
+# One command: `docker compose up --build` → pipeline build, object indexing, API and web app.
+#   web  http://localhost:3102   api  http://localhost:8102/docs
+name: aml-investigations
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: aml
+      POSTGRES_PASSWORD: aml
+      POSTGRES_DB: aml
+    ports: ["5402:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aml -d aml"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # one-shot: generate synthetic source extracts, run the Foundry pipeline locally, index objects
+  pipeline:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    command: ["/app/backend/docker/pipeline-and-seed.sh"]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://aml:aml@db:5432/aml
+      SEED_RESET: ${SEED_RESET:-0}   # 1 = drop objects and the action log before indexing
+    volumes: [foundry-data:/app/data/foundry]
+    depends_on:
+      db: {condition: service_healthy}
+
+  api:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    environment:
+      DATABASE_URL: postgresql+asyncpg://aml:aml@db:5432/aml
+      JWT_SECRET: ${JWT_SECRET:-local-compose-secret-change-me-0123456789}
+      CORS_ORIGINS: '["http://localhost:3102"]'
+      LLM_MODE: ${LLM_MODE:-replay}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ENVIRONMENT: demo
+    ports: ["8102:8000"]
+    volumes: [foundry-data:/app/data/foundry:ro]
+    depends_on:
+      db: {condition: service_healthy}
+      pipeline: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build:
+      context: frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8102
+    ports: ["3102:3000"]
+    depends_on:
+      api: {condition: service_healthy}
+
+volumes:
+  pgdata:
+  foundry-data:

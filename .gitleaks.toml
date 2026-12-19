@@ -1,0 +1,15 @@
+# Default gitleaks rules, minus paths that are generated locally and never committed
+# (Next.js writes random preview-mode keys into .next/ on every build).
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Build output, installed dependencies and generated data"
+paths = [
+  '''(^|/)node_modules/''',
+  '''(^|/)\.next/''',
+  '''(^|/)\.venv/''',
+  '''(^|/)\.terraform/''',
+  '''(^|/)data/(raw|foundry)/''',
+  '''(^|/)(test-results|playwright-report)/''',
+]

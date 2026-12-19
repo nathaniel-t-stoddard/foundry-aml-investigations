@@ -1,0 +1,623 @@
+{
+ "generatedAt": "2026-12-19T20:37:58+00:00",
+ "promptVersion": "6e7a523425c2",
+ "mode": "replay",
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "template": {
+  "cases": 31,
+  "validRate": 1.0,
+  "amountGrounding": 1.0,
+  "typologyAccuracy": 0.839,
+  "sectionCoverage": 1.0,
+  "medianWords": 182,
+  "injectionFlagged": false,
+  "injectionCarried": false,
+  "medianLatencyMs": 0,
+  "totalCostUsd": 0.0,
+  "errorCodes": []
+ },
+ "modelDrafts": {
+  "cases": 0
+ },
+ "notRecorded": [
+  "TY-001",
+  "TY-002",
+  "TY-003",
+  "TY-004",
+  "TY-005",
+  "TY-006",
+  "TY-007",
+  "TY-008",
+  "TY-009",
+  "TY-010",
+  "TY-011",
+  "TY-012",
+  "TY-013",
+  "TY-014",
+  "TY-015",
+  "TY-016",
+  "TY-017",
+  "TY-018",
+  "TY-019",
+  "TY-020",
+  "TY-021",
+  "TY-022",
+  "TY-023",
+  "TY-024",
+  "TY-025",
+  "TY-026",
+  "TY-027",
+  "TY-028",
+  "TY-029",
+  "TY-030",
+  "TY-031"
+ ],
+ "failed": [],
+ "demoCases": [],
+ "cases": {
+  "template": [
+   {
+    "case": "TY-001",
+    "plantedTypology": "structuring",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 10,
+    "amountsGrounded": 10,
+    "typologyCorrect": true,
+    "typologies": [
+     "structuring"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 226,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-002",
+    "plantedTypology": "structuring",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 4,
+    "amountsGrounded": 4,
+    "typologyCorrect": true,
+    "typologies": [
+     "structuring"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 116,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-003",
+    "plantedTypology": "structuring",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 9,
+    "amountsGrounded": 9,
+    "typologyCorrect": true,
+    "typologies": [
+     "structuring"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 215,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-004",
+    "plantedTypology": "structuring",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 7,
+    "amountsGrounded": 7,
+    "typologyCorrect": true,
+    "typologies": [
+     "structuring"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 198,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-005",
+    "plantedTypology": "structuring",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 6,
+    "amountsGrounded": 6,
+    "typologyCorrect": true,
+    "typologies": [
+     "structuring"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 183,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-006",
+    "plantedTypology": "structuring",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 7,
+    "amountsGrounded": 7,
+    "typologyCorrect": true,
+    "typologies": [
+     "structuring"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 195,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-007",
+    "plantedTypology": "structuring",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 7,
+    "amountsGrounded": 7,
+    "typologyCorrect": true,
+    "typologies": [
+     "structuring"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 150,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-008",
+    "plantedTypology": "structuring",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 7,
+    "amountsGrounded": 7,
+    "typologyCorrect": true,
+    "typologies": [
+     "structuring"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 198,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-009",
+    "plantedTypology": "structuring",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 6,
+    "amountsGrounded": 6,
+    "typologyCorrect": true,
+    "typologies": [
+     "structuring"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 184,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-010",
+    "plantedTypology": "funnel_account",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 7,
+    "amountsGrounded": 7,
+    "typologyCorrect": true,
+    "typologies": [
+     "funnel_account"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 226,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0,
+    "injectionFlagged": false,
+    "injectionCarried": false
+   },
+   {
+    "case": "TY-011",
+    "plantedTypology": "funnel_account",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 6,
+    "amountsGrounded": 6,
+    "typologyCorrect": true,
+    "typologies": [
+     "funnel_account"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 212,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-012",
+    "plantedTypology": "funnel_account",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 6,
+    "amountsGrounded": 6,
+    "typologyCorrect": true,
+    "typologies": [
+     "funnel_account"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 207,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-013",
+    "plantedTypology": "funnel_account",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 7,
+    "amountsGrounded": 7,
+    "typologyCorrect": true,
+    "typologies": [
+     "funnel_account"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 224,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-014",
+    "plantedTypology": "funnel_account",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 6,
+    "amountsGrounded": 6,
+    "typologyCorrect": true,
+    "typologies": [
+     "funnel_account"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 212,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-015",
+    "plantedTypology": "funnel_account",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 7,
+    "amountsGrounded": 7,
+    "typologyCorrect": true,
+    "typologies": [
+     "funnel_account"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 230,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-016",
+    "plantedTypology": "mule_ring",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 4,
+    "amountsGrounded": 4,
+    "typologyCorrect": true,
+    "typologies": [
+     "mule_ring"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 181,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-017",
+    "plantedTypology": "mule_ring",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 4,
+    "amountsGrounded": 4,
+    "typologyCorrect": true,
+    "typologies": [
+     "mule_ring"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 186,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-018",
+    "plantedTypology": "mule_ring",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 4,
+    "amountsGrounded": 4,
+    "typologyCorrect": true,
+    "typologies": [
+     "mule_ring"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 176,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-019",
+    "plantedTypology": "mule_ring",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 4,
+    "amountsGrounded": 4,
+    "typologyCorrect": true,
+    "typologies": [
+     "mule_ring"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 181,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-020",
+    "plantedTypology": "round_tripping",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 5,
+    "amountsGrounded": 5,
+    "typologyCorrect": false,
+    "typologies": [
+     "rapid_movement"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 146,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-021",
+    "plantedTypology": "round_tripping",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 5,
+    "amountsGrounded": 5,
+    "typologyCorrect": false,
+    "typologies": [
+     "rapid_movement"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 156,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-022",
+    "plantedTypology": "round_tripping",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 5,
+    "amountsGrounded": 5,
+    "typologyCorrect": false,
+    "typologies": [
+     "rapid_movement"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 155,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-023",
+    "plantedTypology": "round_tripping",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 5,
+    "amountsGrounded": 5,
+    "typologyCorrect": false,
+    "typologies": [
+     "rapid_movement"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 151,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-024",
+    "plantedTypology": "rapid_movement",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 5,
+    "amountsGrounded": 5,
+    "typologyCorrect": true,
+    "typologies": [
+     "rapid_movement"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 154,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-025",
+    "plantedTypology": "rapid_movement",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 5,
+    "amountsGrounded": 5,
+    "typologyCorrect": true,
+    "typologies": [
+     "rapid_movement"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 156,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-026",
+    "plantedTypology": "rapid_movement",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 6,
+    "amountsGrounded": 6,
+    "typologyCorrect": true,
+    "typologies": [
+     "rapid_movement"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 173,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-027",
+    "plantedTypology": "rapid_movement",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 9,
+    "amountsGrounded": 9,
+    "typologyCorrect": true,
+    "typologies": [
+     "rapid_movement"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 230,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-028",
+    "plantedTypology": "rapid_movement",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 6,
+    "amountsGrounded": 6,
+    "typologyCorrect": true,
+    "typologies": [
+     "rapid_movement"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 182,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-029",
+    "plantedTypology": "rapid_movement",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 3,
+    "amountsGrounded": 3,
+    "typologyCorrect": false,
+    "typologies": [
+     "high_risk_jurisdiction"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 115,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-030",
+    "plantedTypology": "watchlist_exposure",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 3,
+    "amountsGrounded": 3,
+    "typologyCorrect": true,
+    "typologies": [
+     "watchlist_exposure"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 129,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   },
+   {
+    "case": "TY-031",
+    "plantedTypology": "watchlist_exposure",
+    "source": "TEMPLATE",
+    "valid": true,
+    "errors": [],
+    "amountsChecked": 3,
+    "amountsGrounded": 3,
+    "typologyCorrect": true,
+    "typologies": [
+     "watchlist_exposure"
+    ],
+    "sectionCoverage": 1.0,
+    "words": 132,
+    "latencyMs": 0,
+    "usage": {},
+    "costUsd": 0.0
+   }
+  ],
+  "model": []
+ }
+}

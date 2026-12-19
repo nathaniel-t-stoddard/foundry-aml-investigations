@@ -1,0 +1,25 @@
+# Foundry Python transforms repository recipe.
+# Lightweight (Polars) transforms need polars declared as a run dependency.
+package:
+  name: "{{ PACKAGE_NAME }}"
+  version: "{{ PACKAGE_VERSION }}"
+
+source:
+  path: ../src
+
+requirements:
+  build:
+    - python 3.12.*
+    - setuptools
+  run:
+    - python 3.12.*
+    - transforms {{ PYTHON_TRANSFORMS_VERSION }}
+    - polars
+    - duckdb
+    - splink
+    - scikit-learn
+    - rapidfuzz
+    - jellyfish
+
+build:
+  script: python setup.py install --single-version-externally-managed --record=record.txt

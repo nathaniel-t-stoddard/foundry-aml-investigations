@@ -1,0 +1,62 @@
+[project]
+name = "foundry-aml-investigations"
+version = "0.1.0"
+description = "Workspace root: Foundry-native AML investigations pipeline, entity resolution, Ontology emulator API and tooling"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[tool.uv.workspace]
+members = ["foundry/foundry-local", "foundry/transforms-python", "backend"]
+
+[tool.uv.sources]
+foundry-local = { workspace = true }
+aml-transforms = { workspace = true }
+aml-api = { workspace = true }
+
+[dependency-groups]
+dev = [
+  "ruff>=0.9",
+  "mypy>=1.14",
+  "pytest>=8.3",
+  "pytest-asyncio>=0.25",
+  "pytest-cov>=6.0",
+  "httpx>=0.28",
+  "numpy>=2.1",
+  "pandas-stubs>=2.2",
+  "types-pyyaml>=6.0",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["frontend", "**/node_modules"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "S", "ASYNC"]
+ignore = ["S101", "S311", "RUF012", "B008", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "aml_investigations", "foundry_local", "transforms", "tests"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S105", "S106"]
+"data/generators/**" = ["S"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+files = ["backend/app", "foundry/foundry-local/src", "foundry/transforms-python/src"]
+exclude = ["tests/", "frontend/", "data/"]
+
+[tool.coverage.run]
+# SQLAlchemy's asyncio layer runs queries in greenlets; without this, lines after the first await go untraced.
+concurrency = ["greenlet", "thread"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["foundry/foundry-local/tests", "foundry/transforms-python/tests", "backend/tests"]
+markers = ["integration: requires Postgres (DATABASE_URL)"]

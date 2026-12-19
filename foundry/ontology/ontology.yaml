@@ -1,0 +1,594 @@
+# AML Investigations Ontology
+#
+# Design spec mirroring what is configured in Ontology Manager: object types (backed by the pipeline's
+# ontology/* datasets), link types, action types (parameters, submission criteria, edits) and the
+# functions the apps call. The local emulator (backend/app/ontology) loads this file at startup, so the
+# API, the investigator app and the SAR drafting workflow all work from the same semantic layer.
+#
+# Conventions: apiNames are camelCase (properties) / PascalCase (object types); backing dataset columns
+# are snake_case. `indexedProperties` are the properties the apps filter or join on; the emulator
+# builds a Postgres expression index for each (Foundry's object storage indexes every property).
+
+ontology:
+  apiName: aml-investigations
+  displayName: AML Investigations
+  description: Resolved customers, their money movement, monitoring alerts, sanctions screening and SAR cases.
+
+objectTypes:
+  - apiName: Entity
+    displayName: Customer
+    pluralDisplayName: Customers
+    description: A resolved customer (person or business), the golden record built from every source system's records.
+    icon: user
+    primaryKey: entityId
+    titleProperty: displayName
+    backingDataset: /AmlInvestigations/ontology/entity
+    properties:
+      entityId: {column: entity_id, type: string}
+      entityType: {column: entity_type, type: string, description: PERSON or BUSINESS}
+      displayName: {column: display_name, type: string}
+      legalName: {column: legal_name, type: string}
+      nameSource: {column: name_source, type: string, description: Source record the name was taken from}
+      recordCount: {column: record_count, type: integer, description: Source records resolved into this customer}
+      sourceSystems: {column: source_systems, type: string}
+      customerSince: {column: customer_since, type: date}
+      dob: {column: dob, type: date, displayName: Date of birth}
+      dobSource: {column: dob_source, type: string}
+      taxIdMasked: {column: tax_id_masked, type: string, displayName: Tax ID (last 4)}
+      addressLine: {column: address_line, type: string}
+      unit: {column: unit, type: string}
+      city: {column: city, type: string}
+      state: {column: state, type: string}
+      zip5: {column: zip5, type: string}
+      addressSource: {column: address_source, type: string}
+      phone: {column: phone, type: string}
+      phoneSource: {column: phone_source, type: string}
+      email: {column: email, type: string}
+      emailSource: {column: email_source, type: string}
+      naics: {column: naics, type: string}
+      industry: {column: industry, type: string}
+      cashIntensive: {column: cash_intensive, type: boolean}
+      beneficialOwners: {column: beneficial_owners, type: string}
+      kycRisk: {column: kyc_risk, type: string, displayName: KYC risk}
+      openAlertCount: {column: open_alert_count, type: integer}
+      alertCount: {column: alert_count, type: integer}
+      currentModelScore: {column: current_model_score, type: double, description: Alert model score for the current period}
+      currentPriority: {column: current_priority, type: string}
+      priorSarCount: {column: prior_sar_count, type: integer, displayName: Prior SARs}
+      totalIn: {column: total_in, type: double, description: Money received over the monitoring window}
+      totalOut: {column: total_out, type: double}
+      txnCount: {column: txn_count, type: integer}
+      lastActivityAt: {column: last_activity_at, type: timestamp}
+      accountCount: {column: account_count, type: integer}
+      openWatchlistHits: {column: open_watchlist_hits, type: integer}
+      watchlistTopScore: {column: watchlist_top_score, type: double}
+      sharedDeviceEntities: {column: shared_device_entities, type: integer, description: Other customers using the same device}
+      sharedPhoneEntities: {column: shared_phone_entities, type: integer}
+      sharedAddressEntities: {column: shared_address_entities, type: integer}
+      deviceCount: {column: device_count, type: integer}
+
+  - apiName: SourceRecord
+    displayName: Source record
+    pluralDisplayName: Source records
+    description: A customer record as held by one source system (core banking, digital onboarding, cards, treasury).
+    icon: file
+    primaryKey: sourceRecordId
+    titleProperty: displayName
+    backingDataset: /AmlInvestigations/ontology/source_record
+    indexedProperties: [entityId]
+    properties:
+      sourceRecordId: {column: source_record_id, type: string}
+      entityId: {column: entity_id, type: string}
+      sourceSystem: {column: source_system, type: string}
+      partyType: {column: party_type, type: string}
+      displayName: {column: display_name, type: string}
+      nameRaw: {column: name_raw, type: string, description: Name exactly as the source system holds it}
+      firstName: {column: first_name, type: string}
+      firstNameCanonical: {column: first_name_canonical, type: string}
+      middleName: {column: middle_name, type: string}
+      lastName: {column: last_name, type: string}
+      suffix: {column: suffix, type: string}
+      businessName: {column: business_name, type: string}
+      dbaName: {column: dba_name, type: string}
+      dob: {column: dob, type: date}
+      taxIdMasked: {column: tax_id_masked, type: string}
+      addressLine: {column: address_line, type: string}
+      unit: {column: unit, type: string}
+      city: {column: city, type: string}
+      state: {column: state, type: string}
+      zip5: {column: zip5, type: string}
+      phone: {column: phone, type: string}
+      email: {column: email, type: string}
+      deviceId: {column: device_id, type: string}
+      recordCreated: {column: record_created, type: date}
+      kycRisk: {column: kyc_risk, type: string}
+      naics: {column: naics, type: string}
+      beneficialOwners: {column: beneficial_owners, type: string}
+      clusterSize: {column: cluster_size, type: integer}
+      conflictingDecision: {column: conflicting_decision, type: boolean, description: A steward said NO_MATCH but other links joined the records anyway}
+
+  - apiName: Account
+    displayName: Account
+    pluralDisplayName: Accounts
+    description: A deposit or card account and its owner.
+    icon: wallet
+    primaryKey: accountId
+    titleProperty: accountId
+    backingDataset: /AmlInvestigations/ontology/account
+    indexedProperties: [entityId]
+    properties:
+      accountId: {column: account_id, type: string}
+      entityId: {column: entity_id, type: string}
+      ownerRecordId: {column: owner_record_id, type: string}
+      ownerSystem: {column: owner_system, type: string}
+      product: {column: product, type: string}
+      status: {column: status, type: string}
+      openedDate: {column: opened_date, type: date}
+      branchCode: {column: branch_code, type: string}
+      txnCount: {column: txn_count, type: integer}
+      totalIn: {column: total_in, type: double}
+      totalOut: {column: total_out, type: double}
+      lastActivityAt: {column: last_activity_at, type: timestamp}
+
+  - apiName: Transaction
+    displayName: Transaction
+    pluralDisplayName: Transactions
+    description: One posted money movement (cash, ACH, internal transfer, wire or card) on a customer's account.
+    icon: arrows
+    primaryKey: txnId
+    titleProperty: txnId
+    backingDataset: /AmlInvestigations/ontology/transaction
+    indexedProperties: [entityId, accountId, counterpartyId, counterpartyEntityId]
+    properties:
+      txnId: {column: txn_id, type: string}
+      accountId: {column: account_id, type: string}
+      entityId: {column: entity_id, type: string}
+      postedAt: {column: posted_at, type: timestamp}
+      direction: {column: direction, type: string, description: CR money in / DR money out}
+      amount: {column: amount, type: double, description: USD amount}
+      currency: {column: currency, type: string}
+      originalAmount: {column: original_amount, type: double}
+      channel: {column: channel, type: string}
+      tranCode: {column: tran_code, type: string}
+      counterpartyName: {column: counterparty_name, type: string}
+      counterpartyId: {column: counterparty_id, type: string}
+      counterpartyEntityId: {column: counterparty_entity_id, type: string, description: Set when the other side is also our customer}
+      counterpartyCountry: {column: counterparty_country, type: string}
+      jurisdictionRisk: {column: jurisdiction_risk, type: string}
+      branchCode: {column: branch_code, type: string}
+      branchState: {column: branch_state, type: string}
+      memo: {column: memo, type: string, description: Free text from the payment; untrusted input}
+      period: {column: period, type: integer, description: Monitoring period (30 days)}
+      highRiskJurisdiction: {column: high_risk_jurisdiction, type: boolean}
+      cashNearCtr: {column: cash_near_ctr, type: boolean, description: Cash deposit between $8,000 and $10,000}
+      cashOutOfArea: {column: cash_out_of_area, type: boolean}
+      isSelfTransfer: {column: is_self_transfer, type: boolean}
+      sourceFeed: {column: source_feed, type: string}
+
+  - apiName: Counterparty
+    displayName: Counterparty
+    pluralDisplayName: Counterparties
+    description: An external party customers pay or are paid by (another bank's account holder or a foreign beneficiary).
+    icon: globe
+    primaryKey: counterpartyId
+    titleProperty: name
+    backingDataset: /AmlInvestigations/ontology/counterparty
+    properties:
+      counterpartyId: {column: counterparty_id, type: string}
+      name: {column: name, type: string}
+      nameVariants: {column: name_variants, type: integer}
+      country: {column: country, type: string}
+      jurisdictionRisk: {column: jurisdiction_risk, type: string}
+      txnCount: {column: txn_count, type: integer}
+      totalSentByCustomers: {column: total_sent_by_customers, type: double}
+      totalReceivedByCustomers: {column: total_received_by_customers, type: double}
+      customerAccounts: {column: customer_accounts, type: integer}
+      firstSeen: {column: first_seen, type: timestamp}
+      lastSeen: {column: last_seen, type: timestamp}
+      channels: {column: channels, type: string}
+      watchlistTopScore: {column: watchlist_top_score, type: double}
+      openWatchlistHits: {column: open_watchlist_hits, type: integer}
+
+  - apiName: MoneyFlow
+    displayName: Money flow
+    pluralDisplayName: Money flows
+    description: Aggregated payments from one party to another over the monitoring window (an edge of the network graph).
+    icon: share
+    primaryKey: flowId
+    titleProperty: flowId
+    backingDataset: /AmlInvestigations/ontology/money_flow
+    indexedProperties: [sourceId, targetId]
+    properties:
+      flowId: {column: flow_id, type: string}
+      sourceId: {column: source_id, type: string}
+      sourceKind: {column: source_kind, type: string, description: ENTITY or COUNTERPARTY}
+      sourceName: {column: source_name, type: string}
+      targetId: {column: target_id, type: string}
+      targetKind: {column: target_kind, type: string}
+      targetName: {column: target_name, type: string}
+      txnCount: {column: txn_count, type: integer}
+      amount: {column: amount, type: double}
+      firstAt: {column: first_at, type: timestamp}
+      lastAt: {column: last_at, type: timestamp}
+      periods: {column: periods, type: string}
+      channels: {column: channels, type: string}
+
+  - apiName: Alert
+    displayName: Alert
+    pluralDisplayName: Alerts
+    description: Monitoring rules that fired for one customer in one 30-day period, with the model's priority score.
+    icon: bell
+    primaryKey: alertId
+    titleProperty: alertId
+    backingDataset: /AmlInvestigations/ontology/alert
+    indexedProperties: [entityId, status, caseId]
+    properties:
+      alertId: {column: alert_id, type: string}
+      entityId: {column: entity_id, type: string}
+      entityName: {column: entity_name, type: string}
+      entityType: {column: entity_type, type: string}
+      period: {column: period, type: integer}
+      periodStart: {column: period_start, type: timestamp}
+      periodEnd: {column: period_end, type: timestamp}
+      createdAt: {column: created_at, type: timestamp}
+      status: {column: status, type: string, description: NEW, IN_REVIEW, ESCALATED or CLOSED}
+      priority: {column: priority, type: string}
+      queueRank: {column: queue_rank, type: integer, description: Position in the period's queue by model score}
+      modelScore: {column: model_score, type: double}
+      rules: {column: rules, type: string}
+      ruleNames: {column: rule_names, type: string}
+      ruleDetails: {column: rule_details, type: string}
+      ruleCount: {column: rule_count, type: integer}
+      ruleScore: {column: rule_score, type: integer, description: Sum of the severities of the rules that fired}
+      reasons: {column: reasons, type: string, description: Facts that most raised the model score}
+      triggerTxnIds: {column: trigger_txn_ids, type: string}
+      triggerTxnCount: {column: trigger_txn_count, type: integer}
+      totalIn: {column: total_in, type: double}
+      totalOut: {column: total_out, type: double}
+      cashNearCtrCount: {column: cash_near_ctr_count, type: integer}
+      cashNearCtrTotal: {column: cash_near_ctr_total, type: double}
+      cashOutOfAreaCount: {column: cash_out_of_area_count, type: integer}
+      inboundSources: {column: inbound_sources, type: integer}
+      rapidOutRatio: {column: rapid_out_ratio, type: double}
+      highRiskWireIn: {column: high_risk_wire_in, type: double}
+      highRiskWireOut: {column: high_risk_wire_out, type: double}
+      foreignReturnAmount: {column: foreign_return_amount, type: double}
+      sharedDeviceEntities: {column: shared_device_entities, type: integer}
+      newestAccountDays: {column: newest_account_days, type: integer}
+      watchlistPaymentCount: {column: watchlist_payment_count, type: integer}
+      disposition: {column: disposition, type: string}
+      dispositionNote: {column: disposition_note, type: string}
+      assignedTo: {column: assigned_to, type: string}
+      caseId: {column: case_id, type: string}
+      closedAt: {column: closed_at, type: timestamp}
+      closedBy: {column: closed_by, type: string}
+
+  - apiName: WatchlistEntry
+    displayName: Watchlist entry
+    pluralDisplayName: Watchlist entries
+    description: A listed person or organization (synthetic list modelled on public sanctions lists).
+    icon: shield
+    primaryKey: uid
+    titleProperty: primaryName
+    backingDataset: /AmlInvestigations/ontology/watchlist_entry
+    properties:
+      uid: {column: uid, type: string}
+      entryType: {column: entry_type, type: string}
+      primaryName: {column: primary_name, type: string}
+      aliases: {column: aliases, type: string}
+      dob: {column: dob, type: date}
+      nationality: {column: nationality, type: string}
+      program: {column: program, type: string}
+      listedOn: {column: listed_on, type: date}
+
+  - apiName: ScreeningHit
+    displayName: Screening hit
+    pluralDisplayName: Screening hits
+    description: A possible match between a customer or counterparty and a watchlist entry.
+    icon: target
+    primaryKey: hitId
+    titleProperty: hitId
+    backingDataset: /AmlInvestigations/ontology/screening_hit
+    indexedProperties: [entityId, counterpartyId, status]
+    properties:
+      hitId: {column: hit_id, type: string}
+      subjectKind: {column: subject_kind, type: string}
+      entityId: {column: entity_id, type: string}
+      counterpartyId: {column: counterparty_id, type: string}
+      subjectName: {column: subject_name, type: string}
+      subjectDob: {column: subject_dob, type: date}
+      subjectCountry: {column: subject_country, type: string}
+      uid: {column: uid, type: string}
+      entryType: {column: entry_type, type: string}
+      listedName: {column: listed_name, type: string}
+      primaryName: {column: primary_name, type: string}
+      program: {column: program, type: string}
+      nationality: {column: nationality, type: string}
+      listedDob: {column: listed_dob, type: date}
+      nameScore: {column: name_score, type: double}
+      dobResult: {column: dob_result, type: string}
+      countryResult: {column: country_result, type: string}
+      screeningScore: {column: screening_score, type: double}
+      recommendation: {column: recommendation, type: string}
+      status: {column: status, type: string, description: OPEN, AUTO_CLEARED, CONFIRMED_MATCH or FALSE_POSITIVE}
+      resolvedBy: {column: resolved_by, type: string}
+      resolvedAt: {column: resolved_at, type: timestamp}
+      resolutionNote: {column: resolution_note, type: string}
+
+  - apiName: MatchCandidate
+    displayName: Match candidate
+    pluralDisplayName: Match candidates
+    description: Two source records the resolution model is unsure about, with the evidence behind its score.
+    icon: git-merge
+    primaryKey: candidateId
+    titleProperty: candidateId
+    backingDataset: /AmlInvestigations/ontology/match_candidate
+    indexedProperties: [status, recordL, recordR]
+    properties:
+      candidateId: {column: candidate_id, type: string}
+      recordL: {column: record_l, type: string}
+      recordR: {column: record_r, type: string}
+      entityL: {column: entity_l, type: string}
+      entityR: {column: entity_r, type: string}
+      partyType: {column: party_type, type: string}
+      systemL: {column: system_l, type: string}
+      systemR: {column: system_r, type: string}
+      nameL: {column: name_l, type: string}
+      nameR: {column: name_r, type: string}
+      matchProbability: {column: match_probability, type: double}
+      matchWeight: {column: match_weight, type: double, description: Log2 Bayes factor; prior plus the comparison weights}
+      weightPrior: {column: weight_prior, type: double}
+      weightFirstNameCanonical: {column: weight_first_name_canonical, type: double, displayName: First name}
+      weightLastName: {column: weight_last_name, type: double, displayName: Last name}
+      weightDob: {column: weight_dob, type: double, displayName: Date of birth}
+      weightLocation: {column: weight_location, type: double, displayName: Address}
+      weightPhone: {column: weight_phone, type: double, displayName: Phone}
+      weightEmail: {column: weight_email, type: double, displayName: Email}
+      weightBusinessName: {column: weight_business_name, type: double, displayName: Business name}
+      weightTaxId: {column: weight_tax_id, type: double, displayName: Tax ID}
+      modelOutcome: {column: model_outcome, type: string, description: Whether the model put the records in the same customer}
+      status: {column: status, type: string, description: PENDING or DECIDED}
+      decision: {column: decision, type: string}
+      reviewedBy: {column: reviewed_by, type: string}
+      reviewedAt: {column: reviewed_at, type: timestamp}
+      reviewNote: {column: review_note, type: string}
+
+  - apiName: Case
+    displayName: Case
+    pluralDisplayName: Cases
+    description: An investigation into one customer's activity, ending in a filed SAR or a documented close.
+    icon: folder
+    primaryKey: caseId
+    titleProperty: title
+    backingDataset: /AmlInvestigations/ontology/case
+    indexedProperties: [entityId, status]
+    properties:
+      caseId: {column: case_id, type: string}
+      entityId: {column: entity_id, type: string}
+      entityName: {column: entity_name, type: string}
+      title: {column: title, type: string}
+      status: {column: status, type: string, description: OPEN, SAR_DRAFTING, PENDING_APPROVAL, RETURNED, SAR_FILED or CLOSED_NO_SAR}
+      priority: {column: priority, type: string}
+      typology: {column: typology, type: string}
+      detectedAt: {column: detected_at, type: timestamp, description: Initial detection; starts the SAR filing clock}
+      openedAt: {column: opened_at, type: timestamp}
+      openedBy: {column: opened_by, type: string}
+      assignee: {column: assignee, type: string}
+      alertIds: {column: alert_ids, type: string}
+      alertCount: {column: alert_count, type: integer}
+      suspiciousAmount: {column: suspicious_amount, type: double}
+      activityStart: {column: activity_start, type: timestamp}
+      activityEnd: {column: activity_end, type: timestamp}
+      sarDueDate: {column: sar_due_date, type: date}
+      sarNarrative: {column: sar_narrative, type: string}
+      sarCitations: {column: sar_citations, type: string, description: JSON list of evidence cited per paragraph}
+      sarDraftSource: {column: sar_draft_source, type: string, description: AI_DRAFT, AI_DRAFT_EDITED, TEMPLATE or MANUAL}
+      sarDraftedBy: {column: sar_drafted_by, type: string}
+      sarSubmittedBy: {column: sar_submitted_by, type: string}
+      sarSubmittedAt: {column: sar_submitted_at, type: timestamp}
+      sarApprovedBy: {column: sar_approved_by, type: string}
+      sarFiledAt: {column: sar_filed_at, type: timestamp}
+      sarReference: {column: sar_reference, type: string}
+      closedAt: {column: closed_at, type: timestamp}
+      closeReason: {column: close_reason, type: string}
+      reviewComments: {column: review_comments, type: string}
+      origin: {column: origin, type: string}
+
+  - apiName: Evidence
+    displayName: Evidence
+    pluralDisplayName: Evidence
+    description: A fact attached to a case (a transaction, alert, screening hit or analyst note) that a SAR narrative can cite.
+    icon: paperclip
+    primaryKey: evidenceId
+    titleProperty: title
+    backingDataset: /AmlInvestigations/ontology/evidence
+    indexedProperties: [caseId]
+    properties:
+      evidenceId: {column: evidence_id, type: string}
+      caseId: {column: case_id, type: string}
+      seq: {column: seq, type: integer, description: Citation number within the case (E1, E2, ...)}
+      kind: {column: kind, type: string, description: TRANSACTION, ALERT, SCREENING_HIT, ENTITY, NOTE or LEGACY_RECORD}
+      refObjectType: {column: ref_object_type, type: string}
+      refPrimaryKey: {column: ref_primary_key, type: string}
+      title: {column: title, type: string}
+      summary: {column: summary, type: string}
+      amount: {column: amount, type: double}
+      occurredAt: {column: occurred_at, type: timestamp}
+      addedBy: {column: added_by, type: string}
+      addedAt: {column: added_at, type: timestamp}
+
+# Many-to-one links are foreign-key backed: `from` holds `foreignKey`, which equals `to`'s primary key.
+linkTypes:
+  - {apiName: sourceRecordEntity, from: SourceRecord, to: Entity, foreignKey: entityId, fromLinkName: entity, toLinkName: sourceRecords}
+  - {apiName: accountOwner, from: Account, to: Entity, foreignKey: entityId, fromLinkName: owner, toLinkName: accounts}
+  - {apiName: transactionAccount, from: Transaction, to: Account, foreignKey: accountId, fromLinkName: account, toLinkName: transactions}
+  - {apiName: transactionEntity, from: Transaction, to: Entity, foreignKey: entityId, fromLinkName: entity, toLinkName: transactions}
+  - {apiName: transactionCounterparty, from: Transaction, to: Counterparty, foreignKey: counterpartyId, fromLinkName: counterparty, toLinkName: transactions}
+  - {apiName: alertEntity, from: Alert, to: Entity, foreignKey: entityId, fromLinkName: entity, toLinkName: alerts}
+  - {apiName: alertCase, from: Alert, to: Case, foreignKey: caseId, fromLinkName: case, toLinkName: alerts}
+  - {apiName: caseSubject, from: Case, to: Entity, foreignKey: entityId, fromLinkName: subject, toLinkName: cases}
+  - {apiName: evidenceCase, from: Evidence, to: Case, foreignKey: caseId, fromLinkName: case, toLinkName: evidence}
+  - {apiName: hitEntity, from: ScreeningHit, to: Entity, foreignKey: entityId, fromLinkName: entity, toLinkName: screeningHits}
+  - {apiName: hitCounterparty, from: ScreeningHit, to: Counterparty, foreignKey: counterpartyId, fromLinkName: counterparty, toLinkName: screeningHits}
+  - {apiName: hitWatchlistEntry, from: ScreeningHit, to: WatchlistEntry, foreignKey: uid, fromLinkName: watchlistEntry, toLinkName: hits}
+  - {apiName: candidateLeftRecord, from: MatchCandidate, to: SourceRecord, foreignKey: recordL, fromLinkName: leftRecord, toLinkName: candidatesAsLeft}
+  - {apiName: candidateRightRecord, from: MatchCandidate, to: SourceRecord, foreignKey: recordR, fromLinkName: rightRecord, toLinkName: candidatesAsRight}
+
+# Submission criteria use the same three condition templates as Foundry: current user (group
+# membership), parameter values, and function-evaluated conditions. Edits are implemented by
+# function-backed handlers (backend/app/ontology/actions.py; TypeScript equivalents for the pure
+# checks live in foundry/functions-typescript).
+actionTypes:
+  - apiName: escalateAlert
+    displayName: Escalate alert to a case
+    description: Open a case for the alert's customer (or add the alert to their open case) with its trigger transactions as evidence.
+    handler: escalate_alert
+    parameters:
+      alert: {type: objectReference, objectType: Alert, required: true}
+      note: {type: string, required: true, minLength: 15, maxLength: 2000}
+    submissionCriteria:
+      - {condition: currentUserInGroup, groups: [analyst, senior_investigator, admin], message: Only investigators can escalate alerts.}
+      - {condition: function, function: alertIsOpen, message: The alert has already been dispositioned.}
+    edits: [Alert:modify, Case:create, Case:modify, Evidence:create]
+
+  - apiName: dismissAlert
+    displayName: Close alert without a case
+    description: Close an alert whose activity is explained, with a reason an examiner can audit.
+    handler: dismiss_alert
+    parameters:
+      alert: {type: objectReference, objectType: Alert, required: true}
+      reason: {type: string, required: true, allowedValues: [EXPLAINED_BY_CUSTOMER_PROFILE, DOCUMENTED_BUSINESS_PURPOSE, DUPLICATE_OF_OPEN_CASE, DATA_QUALITY_ISSUE]}
+      note: {type: string, required: true, minLength: 15, maxLength: 2000}
+    submissionCriteria:
+      - {condition: currentUserInGroup, groups: [analyst, senior_investigator, admin], message: Only investigators can close alerts.}
+      - {condition: function, function: alertIsOpen, message: The alert has already been dispositioned.}
+    edits: [Alert:modify]
+
+  - apiName: assignCase
+    displayName: Assign case
+    handler: assign_case
+    parameters:
+      case: {type: objectReference, objectType: Case, required: true}
+      assignee: {type: string, required: true, maxLength: 64}
+    submissionCriteria:
+      - {condition: currentUserInGroup, groups: [senior_investigator, bsa_officer, admin], message: Only senior investigators and the BSA officer assign cases.}
+      - {condition: function, function: caseIsActive, message: The case is closed.}
+      - {condition: function, function: assigneeIsInvestigator, message: Cases can only be assigned to investigators.}
+    edits: [Case:modify]
+
+  - apiName: addCaseEvidence
+    displayName: Add evidence to case
+    description: Attach a transaction or an analyst note to a case so the SAR narrative can cite it.
+    handler: add_case_evidence
+    parameters:
+      case: {type: objectReference, objectType: Case, required: true}
+      transaction: {type: objectReference, objectType: Transaction, required: false}
+      note: {type: string, required: false, minLength: 10, maxLength: 2000}
+    submissionCriteria:
+      - {condition: currentUserInGroup, groups: [analyst, senior_investigator, admin], message: Only investigators can add evidence.}
+      - {condition: function, function: caseIsActive, message: The case is closed.}
+      - {condition: function, function: evidenceProvidedOnce, message: Give a transaction or a note, and do not attach the same transaction twice.}
+    edits: [Evidence:create]
+
+  - apiName: resolveScreeningHit
+    displayName: Resolve screening hit
+    description: Record whether a possible watchlist match is the listed party, with the justification.
+    handler: resolve_screening_hit
+    parameters:
+      hit: {type: objectReference, objectType: ScreeningHit, required: true}
+      resolution: {type: string, required: true, allowedValues: [CONFIRMED_MATCH, FALSE_POSITIVE]}
+      justification: {type: string, required: true, minLength: 20, maxLength: 2000}
+    submissionCriteria:
+      - {condition: currentUserInGroup, groups: [senior_investigator, bsa_officer, admin], message: Only senior investigators and the BSA officer resolve screening hits.}
+      - {condition: function, function: hitIsOpen, message: The hit is already resolved.}
+    edits: [ScreeningHit:modify, Entity:modify, Counterparty:modify]
+
+  - apiName: reviewMatchCandidate
+    displayName: Decide record match
+    description: Say whether two source records are the same customer. Applied to customers at the next pipeline build.
+    handler: review_match_candidate
+    parameters:
+      candidate: {type: objectReference, objectType: MatchCandidate, required: true}
+      decision: {type: string, required: true, allowedValues: [MATCH, NO_MATCH]}
+      note: {type: string, required: false, maxLength: 1000}
+    submissionCriteria:
+      - {condition: currentUserInGroup, groups: [senior_investigator, admin], message: Only senior investigators can change entity resolution.}
+      - {condition: function, function: candidatePending, message: This pair has already been decided.}
+    edits: [MatchCandidate:modify]
+
+  - apiName: saveSarDraft
+    displayName: Save SAR narrative
+    description: Save the narrative (drafted by the assistant, edited, or written by hand) with its evidence citations.
+    handler: save_sar_draft
+    parameters:
+      case: {type: objectReference, objectType: Case, required: true}
+      narrative: {type: string, required: true, minLength: 200, maxLength: 20000}
+      citations: {type: string, required: false, maxLength: 20000}
+      draftSource: {type: string, required: true, allowedValues: [AI_DRAFT, AI_DRAFT_EDITED, TEMPLATE, MANUAL]}
+    submissionCriteria:
+      - {condition: currentUserInGroup, groups: [senior_investigator, admin], message: Only senior investigators write SAR narratives.}
+      - {condition: function, function: caseAcceptsDraft, message: The case is not in a state that takes a narrative.}
+    edits: [Case:modify]
+
+  - apiName: submitSarForApproval
+    displayName: Submit SAR for approval
+    handler: submit_sar_for_approval
+    parameters:
+      case: {type: objectReference, objectType: Case, required: true}
+    submissionCriteria:
+      - {condition: currentUserInGroup, groups: [senior_investigator, admin], message: Only senior investigators submit SARs.}
+      - {condition: function, function: caseAcceptsDraft, message: The case is not in a state that can be submitted.}
+      - {condition: function, function: sarNarrativeValid, message: The narrative fails validation (every paragraph must cite case evidence, and amounts must match it).}
+    edits: [Case:modify]
+
+  - apiName: returnSarForRework
+    displayName: Return SAR for rework
+    handler: return_sar_for_rework
+    parameters:
+      case: {type: objectReference, objectType: Case, required: true}
+      comments: {type: string, required: true, minLength: 15, maxLength: 2000}
+    submissionCriteria:
+      - {condition: currentUserInGroup, groups: [bsa_officer, admin], message: Only the BSA officer reviews SARs.}
+      - {condition: function, function: caseAwaitingApproval, message: The case is not awaiting approval.}
+    edits: [Case:modify]
+
+  - apiName: fileSar
+    displayName: Approve and file SAR
+    description: Final approval. The approver must not be the person who drafted or submitted the narrative.
+    handler: file_sar
+    parameters:
+      case: {type: objectReference, objectType: Case, required: true}
+    submissionCriteria:
+      - {condition: currentUserInGroup, groups: [bsa_officer, admin], message: Only the BSA officer files SARs.}
+      - {condition: function, function: caseAwaitingApproval, message: The case is not awaiting approval.}
+      - {condition: function, function: fourEyes, message: A second person must approve; you drafted or submitted this narrative.}
+    edits: [Case:modify, Alert:modify, Entity:modify]
+
+  - apiName: closeCaseNoSar
+    displayName: Close case without filing
+    handler: close_case_no_sar
+    parameters:
+      case: {type: objectReference, objectType: Case, required: true}
+      reason: {type: string, required: true, allowedValues: [ACTIVITY_EXPLAINED, INSUFFICIENT_EVIDENCE, REFERRED_TO_ANOTHER_TEAM]}
+      justification: {type: string, required: true, minLength: 30, maxLength: 2000}
+    submissionCriteria:
+      - {condition: currentUserInGroup, groups: [senior_investigator, bsa_officer, admin], message: Only senior investigators and the BSA officer close cases.}
+      - {condition: function, function: caseIsActive, message: The case is already closed.}
+    edits: [Case:modify, Alert:modify]
+
+functions:
+  - apiName: validateSarNarrative
+    description: Checks a SAR narrative against the case's evidence (citations resolve, every paragraph cites, amounts and dates match).
+    implementation: foundry/functions-typescript/src/functions/validateSarNarrative.ts
+  - apiName: sarDeadline
+    description: Filing due date and days remaining for a case (30 days from detection, 60 when no suspect is identified).
+    implementation: foundry/functions-typescript/src/functions/sarDeadline.ts
+  - apiName: entityNetwork
+    description: Money-flow graph around a customer, one or two hops out, with risk attributes on each node.
+    implementation: foundry/functions-typescript/src/foundry-only/entityNetwork.ts
+  - apiName: entityRiskSummary
+    description: Alert history, screening status, prior SARs and activity totals for one customer.
+    implementation: backend/app/services/functions.py
+  - apiName: draftSarNarrative
+    description: AIP Logic. Drafts a SAR narrative from case evidence, with a citation on every paragraph.
+    implementation: foundry/aip/sar-drafting.md
