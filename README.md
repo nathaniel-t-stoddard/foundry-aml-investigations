@@ -191,6 +191,10 @@ docs/                     architecture, ADRs, benchmarks, model card, eval, secu
 - Demo sign-in only; production needs OIDC (or Foundry auth through OSDK) and case-level
   permissions for SAR confidentiality.
 
+## Working on this repo
+
+[AGENTS.md](AGENTS.md) is the hand-off guide for AI coding agents and new engineers: a map of the code, the commands, the invariants that must not break, known gaps and how to verify a change. `CLAUDE.md` points Claude Code at it.
+
 ## License
 
 [MIT](LICENSE)
