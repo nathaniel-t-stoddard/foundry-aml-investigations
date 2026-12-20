@@ -72,7 +72,7 @@ TanStack Query, Biome, TypeScript strict. Demo personas: `analyst`, `investigato
 ## Current state (2026-12-20)
 
 Built and verified locally (110 Python tests, 94% coverage; 21 Functions, 18 web, 8 Playwright; trivy
-clean). Committed locally and pushed to a private GitHub repo.
+clean). Hosted in the private GitHub repo nathaniel-t-stoddard/foundry-aml-investigations.
 
 Open items:
 
@@ -82,7 +82,7 @@ Open items:
 - The alert model learns from past dispositions; a random review sample is needed to measure what the
   queue hides (see `docs/model-card.md`).
 - Demo sign-in only; production needs OIDC and case-level permissions.
-- CI has not yet run on GitHub; expect first-run fixes.
+- CI passes on GitHub (every job); keep it green.
 
 ## How to verify a change
 

@@ -1,6 +1,6 @@
 # AML Investigations
 
-[![ci](https://github.com/nstoddard17/foundry-aml-investigations/actions/workflows/ci.yml/badge.svg)](https://github.com/nstoddard17/foundry-aml-investigations/actions/workflows/ci.yml)
+[![ci](https://github.com/nathaniel-t-stoddard/foundry-aml-investigations/actions/workflows/ci.yml/badge.svg)](https://github.com/nathaniel-t-stoddard/foundry-aml-investigations/actions/workflows/ci.yml)
 
 An Ontology-driven anti-money-laundering workbench for a retail and business bank. It resolves
 customer records from four systems into one customer, ranks monitoring alerts so investigators
