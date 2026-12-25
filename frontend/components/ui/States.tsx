@@ -10,6 +10,35 @@ export function Loading({ label = "Loading" }: { label?: string }) {
   );
 }
 
+/**
+ * Loading state that reserves about a screenful, so what sits below it (a detail pane stacked under a list on
+ * narrow screens, the next section, the footer) does not jump when the rows arrive (layout shift). For the
+ * scrolling lists beside a detail pane (alert queue, screening hits, record pairs) it is exactly the loaded
+ * height, the `max-h-[calc(100dvh-15rem)]` of their scroll box: keep the two in step.
+ */
+export function ListLoading({ label }: { label?: string }) {
+  return (
+    <div className="h-[calc(100dvh-15rem)]">
+      <Loading label={label} />
+    </div>
+  );
+}
+
+/**
+ * Inline stand-in for a value that is still loading, roughly `ch` characters wide. Summary sentences render
+ * whole with these in place of their figures, so the text wraps the same way before and after the data
+ * arrives and nothing below it moves (layout shift).
+ */
+export function Pending({ ch = 3 }: { ch?: number }) {
+  return (
+    <span
+      aria-hidden
+      className="inline-block h-[0.8em] rounded-[2px] bg-muted/20 align-[-0.05em] motion-safe:animate-pulse"
+      style={{ width: `${ch}ch` }}
+    />
+  );
+}
+
 export function errorMessage(error: unknown): string {
   return error instanceof ApiError
     ? error.status === 0 || error.status >= 500

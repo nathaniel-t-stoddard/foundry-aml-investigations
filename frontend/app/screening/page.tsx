@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ScoreBar } from "@/components/ui/ScoreBar";
 import { Section } from "@/components/ui/Section";
-import { Empty, ErrorState, Loading } from "@/components/ui/States";
+import { Empty, ErrorState, ListLoading, Pending } from "@/components/ui/States";
 import { Tag } from "@/components/ui/Tag";
 import { date, num } from "@/lib/format";
 import { PERSONA_LABEL } from "@/lib/labels";
@@ -145,13 +145,15 @@ export default function ScreeningPage() {
   return (
     <>
       <PageHeader title="Watchlist screening">
-        <p>
+        <p aria-busy={counts.isPending}>
           Customers and payment counterparties are screened against a fictional sanctions-style list.{" "}
-          {counts.data ? (
+          {/* Placeholders while loading keep the line count, so the grid below does not shift. */}
+          {counts.data || counts.isPending ? (
             <>
-              {num(count("AUTO_CLEARED"))} of {num(counts.data.reduce((a, r) => a + Number(r.$count ?? 0), 0))} name
-              hits were cleared automatically because the date of birth or country rules them out; {num(count("OPEN"))}{" "}
-              need a person to decide.
+              {counts.data ? num(count("AUTO_CLEARED")) : <Pending ch={3} />} of{" "}
+              {counts.data ? num(counts.data.reduce((a, r) => a + Number(r.$count ?? 0), 0)) : <Pending ch={3} />} name
+              hits were cleared automatically because the date of birth or country rules them out;{" "}
+              {counts.data ? num(count("OPEN")) : <Pending ch={2} />} need a person to decide.
             </>
           ) : null}
         </p>
@@ -182,7 +184,7 @@ export default function ScreeningPage() {
             </fieldset>
           }
         >
-          {hits.isLoading ? <Loading /> : null}
+          {hits.isPending ? <ListLoading /> : null}
           {hits.error ? <ErrorState error={hits.error} /> : null}
           {hits.data && !rows.length ? <Empty>Nothing here.</Empty> : null}
           {rows.length ? (

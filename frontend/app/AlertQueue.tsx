@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ScoreBar } from "@/components/ui/ScoreBar";
 import { Section } from "@/components/ui/Section";
-import { Empty, ErrorState, Loading } from "@/components/ui/States";
+import { Empty, ErrorState, ListLoading, Loading, Pending } from "@/components/ui/States";
 import { Tag } from "@/components/ui/Tag";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -240,19 +240,21 @@ export function AlertQueue() {
   return (
     <>
       <PageHeader title="Alert queue">
-        {all.data ? (
-          <p>
-            {num(all.data.totalCount)} open alerts from the monitoring period ending {date(all.data.data[0]?.periodEnd)}
-            , {high} of them high priority, ranked by the alert model.
-            {s ? (
+        {/* Rendered while loading too, with placeholders, so the grid below does not shift when data arrives. */}
+        {all.error ? null : (
+          <p aria-busy={!all.data || model.isPending}>
+            {all.data ? num(all.data.totalCount) : <Pending ch={3} />} open alerts from the monitoring period ending{" "}
+            {all.data ? date(all.data.data[0]?.periodEnd) : <Pending ch={11} />}, {all.data ? high : <Pending ch={2} />}{" "}
+            of them high priority, ranked by the alert model.
+            {s || model.isPending ? (
               <>
                 {" "}
-                In the backtest the model found 80% of SARs within {num(s.reviews_at_80_model)} reviews; ordering by
-                rules alone took {num(s.reviews_at_80_rules)}.
+                In the backtest the model found 80% of SARs within {s ? num(s.reviews_at_80_model) : <Pending ch={3} />}{" "}
+                reviews; ordering by rules alone took {s ? num(s.reviews_at_80_rules) : <Pending ch={3} />}.
               </>
             ) : null}
           </p>
-        ) : null}
+        )}
       </PageHeader>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
@@ -278,7 +280,7 @@ export function AlertQueue() {
             </fieldset>
           }
         >
-          {queue.isLoading ? <Loading label="Loading the queue" /> : null}
+          {queue.isPending ? <ListLoading label="Loading the queue" /> : null}
           {queue.error ? (
             <div className="p-4">
               <ErrorState error={queue.error} />
