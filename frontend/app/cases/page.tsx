@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
-import { Empty, ErrorState, Loading } from "@/components/ui/States";
+import { Empty, ErrorState, ListLoading, Loading, Pending } from "@/components/ui/States";
 import { Tag } from "@/components/ui/Tag";
 import { date, daysBetween, money, num } from "@/lib/format";
 import { PERSONA_LABEL, TYPOLOGY } from "@/lib/labels";
@@ -110,36 +110,41 @@ export default function CasesPage() {
   return (
     <>
       <PageHeader title="Cases">
-        {active.data ? (
-          <p>
-            {num(active.data.totalCount)} active case{active.data.totalCount === 1 ? "" : "s"}, {awaiting} awaiting the
-            BSA officer's approval. A SAR is due 30 days after the suspicious activity was detected.
+        {/* Rendered while loading too, with placeholders, so the sections below do not shift when data arrives. */}
+        {active.error ? null : (
+          <p aria-busy={!active.data}>
+            {active.data ? num(active.data.totalCount) : <Pending ch={2} />} active case
+            {active.data?.totalCount === 1 ? "" : "s"}, {active.data ? awaiting : <Pending ch={2} />} awaiting the BSA
+            officer's approval. A SAR is due 30 days after the suspicious activity was detected.
           </p>
-        ) : null}
+        )}
       </PageHeader>
       <Section title="Active" flush>
-        {active.isLoading ? <Loading /> : null}
+        {active.isPending ? <ListLoading /> : null}
         {active.error ? <ErrorState error={active.error} /> : null}
         {active.data && !active.data.data.length ? (
           <Empty>No active cases. Escalate an alert from the queue to open one.</Empty>
         ) : null}
         {active.data?.data.length ? <CaseTable rows={active.data.data} today={sar?.businessDate} active /> : null}
       </Section>
-      <Section
-        title="Closed and filed"
-        aside="including cases migrated from the legacy case system"
-        flush
-        className="mt-5"
-      >
-        {closed.data ? <CaseTable rows={closed.data.data} active={false} /> : <Loading />}
-        {closed.data && closed.data.data.length < closed.data.totalCount ? (
-          <div className="border-t border-rule-soft p-3">
-            <Button size="sm" onClick={() => setHistoryPages((p) => p + 1)}>
-              Show 25 more of {num(closed.data.totalCount - closed.data.data.length)}
-            </Button>
-          </div>
-        ) : null}
-      </Section>
+      {/* Shown once the active list has settled: growing it would otherwise push this section down. */}
+      {active.isPending ? null : (
+        <Section
+          title="Closed and filed"
+          aside="including cases migrated from the legacy case system"
+          flush
+          className="mt-5"
+        >
+          {closed.data ? <CaseTable rows={closed.data.data} active={false} /> : <Loading />}
+          {closed.data && closed.data.data.length < closed.data.totalCount ? (
+            <div className="border-t border-rule-soft p-3">
+              <Button size="sm" onClick={() => setHistoryPages((p) => p + 1)}>
+                Show 25 more of {num(closed.data.totalCount - closed.data.data.length)}
+              </Button>
+            </div>
+          ) : null}
+        </Section>
+      )}
     </>
   );
 }

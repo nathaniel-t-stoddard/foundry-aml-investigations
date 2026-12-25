@@ -8,7 +8,7 @@ import { useUi } from "@/components/shell/ui-context";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
-import { Empty, ErrorState, Loading } from "@/components/ui/States";
+import { Empty, ErrorState, ListLoading, Loading, Pending } from "@/components/ui/States";
 import { Tag } from "@/components/ui/Tag";
 import { date, num, pct } from "@/lib/format";
 import { PERSONA_LABEL, SOURCE_SYSTEM } from "@/lib/labels";
@@ -173,7 +173,15 @@ export default function MatchingPage() {
         <p>
           Pairs of records the entity-resolution model was unsure about, between 20% and 95% likely to be the same
           customer. A data steward's decision overrides the model at the next pipeline build.
-          {res.data && view === "PENDING" ? ` ${num(res.data.totalCount)} pairs are waiting.` : ""}
+          {/* A placeholder while loading keeps the line count, so the grid below does not shift. */}
+          {view !== "PENDING" ? null : res.data ? (
+            ` ${num(res.data.totalCount)} pairs are waiting.`
+          ) : res.isPending ? (
+            <>
+              {" "}
+              <Pending ch={3} /> pairs are waiting.
+            </>
+          ) : null}
         </p>
       </PageHeader>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)]">
@@ -202,7 +210,7 @@ export default function MatchingPage() {
             </fieldset>
           }
         >
-          {res.isLoading ? <Loading /> : null}
+          {res.isPending ? <ListLoading /> : null}
           {res.error ? <ErrorState error={res.error} /> : null}
           {res.data && !rows.length ? <Empty>No pairs here.</Empty> : null}
           {rows.length ? (
