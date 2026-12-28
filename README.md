@@ -2,6 +2,10 @@
 
 [![ci](https://github.com/nathaniel-t-stoddard/foundry-aml-investigations/actions/workflows/ci.yml/badge.svg)](https://github.com/nathaniel-t-stoddard/foundry-aml-investigations/actions/workflows/ci.yml)
 
+![AML Investigations preview: the app beside its headline result](docs/images/social-preview.png)
+
+[Live demo](https://nathaniel-stoddard.com/aml-investigations) · [Case study](https://nathaniel-stoddard.com/work/foundry-aml-investigations) · [Portfolio](https://nathaniel-stoddard.com)
+
 An Ontology-driven anti-money-laundering workbench for a retail and business bank. It resolves
 customer records from four systems into one customer, ranks monitoring alerts so investigators
 reach likely SARs first, and takes a case from evidence to a filed SAR. The narrative is drafted
